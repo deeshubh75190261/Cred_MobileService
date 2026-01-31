@@ -1,0 +1,112 @@
+package com.credentek.FantailAndroidService.Service;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.*;
+
+import com.credentek.FantailAndroidService.Common.Utils;
+import com.credentek.FantailAndroidService.Dao.AgentDaoImpl;
+import com.credentek.FantailAndroidService.Dao.LogInDao;
+import com.credentek.FantailAndroidService.Entity.Ftp_User_Mst;
+import com.credentek.FantailAndroidService.Model.FtpUserMstModel;
+
+@Service
+public class LogInServiceImpl implements LogInService{
+	
+	protected Logger log = LogManager.getLogger(AgentDaoImpl.class);
+	
+	@Autowired
+	private LogInDao loginDao;
+
+	@Override
+	public FtpUserMstModel logIn(FtpUserMstModel user) {
+		log.info("Inside logIn : "+ user.getUser_id());
+		
+		List<Ftp_User_Mst> ftpUserMstLst = new ArrayList<>();
+		FtpUserMstModel userModel = new FtpUserMstModel();
+		String result=null;
+		String password=user.getUser_pass();
+		Date validUpto=null;
+		
+		try {
+			ftpUserMstLst = loginDao.getUserInfo(user.getUser_id());
+			
+			if(ftpUserMstLst.size() > 0 && !ftpUserMstLst.isEmpty()) {	
+				for(Ftp_User_Mst fum : ftpUserMstLst) {
+					
+					userModel.setRoleID(Utils.safeLong(fum.getRole_id()));
+					userModel.setUser_name(fum.getUser_name());
+					
+
+					userModel.setCurrentLoginDt(Utils.convertDateFormat(new Date(), "dd MMM, yyyy hh:mm:ss"));
+					if (fum.getLast_login_date() != null) {
+
+						Date lastLoginDate = (Date) fum.getLast_login_date();
+
+						userModel.setLastLoginDt(Utils.convertDateFormat(lastLoginDate, "dd MMM, yyyy hh:mm:ss"));
+
+					}
+					
+					if (fum.getValid_upto() != null) {
+						validUpto = fum.getValid_upto();
+					}
+					
+					userModel.setName(fum.getUser_name());
+					userModel.setEmail(fum.getEmail());
+					userModel.setUserAgentRole(fum.getUserAgentRole());
+					userModel.setRoleID(Utils.safeLong(fum.getRole_id()));
+
+					//check user valid upto
+					if(validUpto.compareTo(new Date())<0) {
+						userModel.setMessage("User validity is expired");
+						userModel.setErrorMessage("User validity is expired");
+						return userModel;
+					}
+					
+					//validate password
+					if (password.equals(fum.getUser_pass())) {
+						result = "Success";
+					} else {
+						result = "Error";
+					}
+					
+					//check User already Logged In
+					String resultMsg =  loginDao.validateUserLogged(user.getUser_id(),user.getClearLastLogIn());
+					if ("User Already Logged".equals(resultMsg)) {
+						userModel.setMessage(resultMsg);
+						result = resultMsg;
+						return userModel;
+					}
+					
+				}
+				
+			}else {
+				log.info("Either User not found or User is Inactive or Entered invalid credentials!!!!");
+				result = "Error";
+			}
+
+			
+		}catch (Exception e) {
+			log.info("ERROR : Inside logIn");
+		}
+
+		userModel.setErrorMessage(result);
+		log.info("Exit from logIn :"+userModel.getErrorMessage());
+		return userModel;
+	}
+
+	@Override
+	public String appLogout(FtpUserMstModel user) {
+		log.info("Inside appLogout");
+		String resp = "";
+		resp = loginDao.appLogout(user);
+		return resp;
+		
+	}
+
+}

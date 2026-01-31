@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: com-credentek-fantailp-mobileservice-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: com-credentek-fantailp-mobileservice
+  template:
+    metadata:
+      labels:
+        app: com-credentek-fantailp-mobileservice
+    spec:
+      containers:
+      - name: com-credentek-fantailp-mobileservice-container
+        image: navnath999/com-credentek-fantailp-mobileservice:latest
+        ports:
+        - containerPort: 8082

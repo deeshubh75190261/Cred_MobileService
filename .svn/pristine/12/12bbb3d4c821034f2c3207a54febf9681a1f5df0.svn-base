@@ -1,0 +1,15 @@
+package com.credentek.FantailAndroidService.CommonAgentService;
+
+import com.credentek.FantailAndroidService.Model.LicenseKeyModel;
+
+public interface LicenseKeyService {
+
+	public LicenseKeyModel getNewLicenseKey(String machineName);
+
+	public LicenseKeyModel checkAgentKeyDueDate(String machineName);
+
+	public LicenseKeyModel agentKeyUpgradeThirdParty(String machineName, String encryptionKey);
+
+	public LicenseKeyModel agentKeyUpgrd(String machineName);
+
+}

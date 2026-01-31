@@ -1,0 +1,9 @@
+package com.credentek.FantailAndroidService.CommonAgentService;
+import java.util.Map;
+
+import com.credentek.FantailAndroidService.Model.CommonRequestModel;
+
+public interface FileUploadService {
+
+	public Map<String,Object> fileUploadAPI(CommonRequestModel commonRequestModel);
+}

@@ -1,0 +1,18 @@
+package com.credentek.FantailAndroidService.Dao;
+
+import java.util.List;
+
+import com.credentek.FantailAndroidService.Entity.Ftp_User_Mst;
+import com.credentek.FantailAndroidService.Model.FtpUserMstModel;
+
+public interface LogInDao {
+
+	public List<Ftp_User_Mst> getUserInfo(String user_id);
+
+	public String validateUserLogged(String user_id, String clearLastLogIn);
+
+	public String appLogout(FtpUserMstModel user);
+	
+	public Ftp_User_Mst getUserByUserCodeAndEmail(String userId,String email);
+
+}

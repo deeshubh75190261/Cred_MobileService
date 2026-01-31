@@ -1,0 +1,11 @@
+package com.credentek.FantailAndroidService.Service;
+
+import com.credentek.FantailAndroidService.Model.FtpUserMstModel;
+
+public interface LogInService {
+
+	public FtpUserMstModel logIn(FtpUserMstModel user);
+
+	public String appLogout(FtpUserMstModel user);
+
+}

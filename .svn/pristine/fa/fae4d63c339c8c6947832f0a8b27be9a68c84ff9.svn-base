@@ -1,0 +1,12 @@
+package com.credentek.FantailAndroidService.CommonAgentService;
+
+import java.io.File;
+
+import com.credentek.FantailAndroidService.Model.CommonRequestModel;
+
+public interface SendDownloadByAPIService {
+
+	public String sendDownloadByAPI(CommonRequestModel commonRequestModel);
+
+	public String zipDirectory(File file, String zipDirName);
+}

@@ -1,0 +1,146 @@
+package com.credentek.FantailAndroidService.Dao;
+
+import java.util.Date;
+import java.util.List;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import org.hibernate.Session;
+import org.hibernate.query.Query;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.credentek.FantailAndroidService.Entity.Ftp_User_Mst;
+import com.credentek.FantailAndroidService.Model.FtpUserMstModel;
+
+@Repository
+@Transactional
+public class LogInDaoImpl implements LogInDao {
+	
+	protected Logger log = LogManager.getLogger(LogInDaoImpl.class);
+
+	@PersistenceContext
+	EntityManager entityManager;
+	
+	
+	@Override
+	public List<Ftp_User_Mst> getUserInfo(String user_id) {
+		log.info("Inside getUserInfo");
+		Session session = null;
+		Query query = null;
+		List<Ftp_User_Mst> ftpUserMstLst = null;
+		try {
+			session = entityManager.unwrap(Session.class);
+			String hql = " FROM Ftp_User_Mst WHERE user_id=:userId";
+			query = session.createQuery(hql);
+
+			query.setParameter("userId",user_id);
+
+			ftpUserMstLst = query.getResultList();
+
+		} catch (Exception e) {
+			log.info("ERROR: Inside getUserInfo", e);
+		} catch (Throwable th) {
+			log.info("ERROR: Inside getUserInfo", th);
+		}
+
+		return ftpUserMstLst;
+	}
+
+
+	@Override
+	@Transactional
+	public String validateUserLogged(String user_id,String clearLastLogIn) {
+		log.info("Inside validateUserLogged");
+		Session session = null;
+		Query query = null;
+		Query query1 = null;
+		String result = null;
+		long count =0;
+		try {
+			session = entityManager.unwrap(Session.class);
+			String hql = "SELECT COUNT(*) FROM Ftp_User_Mst WHERE UPPER(user_id) =:userName AND last_login_date IS NOT NULL AND logOutDate IS NULL";
+			query = session.createQuery(hql);
+
+			query.setParameter("userName",user_id.toUpperCase());
+
+			count = (long) query.getSingleResult();
+			
+			if(count > 0 && "N".equals(clearLastLogIn)) {
+				result="User Already Logged";
+			}else {
+				String hql1="UPDATE Ftp_User_Mst SET logOutDate=:LogOutDate WHERE UPPER(user_id) =:userName";
+				query1 = session.createQuery(hql1);
+
+				query1.setParameter("userName", user_id.toUpperCase());
+				query1.setParameter("LogOutDate", new Date());
+
+				query1.executeUpdate();
+			}
+
+		} catch (Exception e) {
+			log.info("ERROR: Inside validateUserLogged", e);
+		} catch (Throwable th) {
+			log.info("ERROR: Inside validateUserLogged", th);
+		}
+
+		return result;
+	}
+
+
+	@SuppressWarnings("rawtypes")
+	@Override
+	@Transactional
+	public String appLogout(FtpUserMstModel user) {
+		log.info("Inside application logout function");
+
+		Session session = null;
+		Query l_query = null;
+		String resultStr = "Unable to logout";
+		long l_iCnt = 0;
+
+		try {
+			session = entityManager.unwrap(Session.class);
+
+			l_query = session.createQuery("UPDATE Ftp_User_Mst SET logOutDate=:logOutDate,last_login_date=:last_login_date WHERE UPPER(user_id)=:username");
+
+			l_query.setParameter("logOutDate", new Date());
+			l_query.setParameter("last_login_date", new Date());
+			l_query.setParameter("username", user.getUser_id().toUpperCase());
+
+			l_iCnt = (long) l_query.executeUpdate();
+
+			if (l_iCnt != 0) {
+				resultStr = "success";
+			}
+
+		} catch (Exception e) {
+			log.error("Exception -", e);
+		}
+
+		log.info("End of application logout function :" + resultStr);
+
+		return resultStr;
+
+	}
+
+
+	@Override
+	public Ftp_User_Mst getUserByUserCodeAndEmail(String userId, String email) {
+		log.info("Inside LogInDaoImpl's getUserByUserCodeAndEmail : UserID="+userId+", Email="+email);
+		Session session = null;
+		Query l_query = null;
+		Ftp_User_Mst exiUser = null;
+		try {
+			session = entityManager.unwrap(Session.class);
+			
+		} catch (Exception e) {
+			log.error("Exception -", e);
+		}
+		return null;
+	}
+
+}

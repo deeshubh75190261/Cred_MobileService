@@ -1,0 +1,8 @@
+package com.credentek.FantailAndroidService.CommonAgentService;
+
+import com.credentek.FantailAndroidService.Model.CommonRequestModel;
+
+public interface DownloadPackageService {
+
+	public byte[] downloadPackage(CommonRequestModel commonRequestModel);
+}
